@@ -1,0 +1,49 @@
+# .htaccess for Sarana Smartphone CRM
+RewriteEngine On
+
+# Security headers
+Header always set X-Content-Type-Options nosniff
+Header always set X-Frame-Options DENY
+Header always set X-XSS-Protection "1; mode=block"
+
+# Prevent access to sensitive files
+<Files "config.php">
+    Require all denied
+</Files>
+
+<Files "*.sql">
+    Require all denied
+</Files>
+
+<Files ".env">
+    Require all denied
+</Files>
+
+# Allow access to PHP files
+<Files "*.php">
+    Require all granted
+</Files>
+
+# Allow access to assets
+<FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$">
+    Require all granted
+
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        ExpiresDefault "access plus 1 month"
+    </IfModule>
+</FilesMatch>
+
+# Directory index
+DirectoryIndex index.php index.html
+
+# Disable directory browsing (except for uploads if needed)
+Options -Indexes
+
+# Enable .htaccess in uploads directory
+<Directory "uploads">
+    Options +Indexes
+    Require all granted
+</Directory>
+
+# ❌ Removed: php_value (use .user.ini or php.ini instead)

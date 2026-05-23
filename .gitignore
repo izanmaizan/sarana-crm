@@ -1,0 +1,9 @@
+# Upload files
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

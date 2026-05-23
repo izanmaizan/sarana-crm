@@ -1,0 +1,75 @@
+services:
+  web:
+    build: .
+    container_name: saranacrm-web
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - phpnet
+    volumes:
+      - .:/var/www/html # ✅ Diperbaiki: dari ./php ke .
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    image: mysql:8.0
+    container_name: saranacrm-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: sarana_smartphone_crm
+    ports:
+      - "3307:3306"
+    networks:
+      - phpnet
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sarana_smartphone_crm.sql:/docker-entrypoint-initdb.d/sarana_smartphone_crm.sql
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=256M
+      --max-connections=100
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: saranacrm-phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ""
+      PMA_ARBITRARY: 1
+      UPLOAD_LIMIT: 10M
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - phpnet
+    restart: unless-stopped
+
+networks:
+  phpnet:
+    driver: bridge
+    name: saranacrm_network
+
+volumes:
+  db_data:
+    name: saranacrm_db_data
